@@ -1,0 +1,162 @@
+<div class="space-y-6">
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+      <div class="space-y-1">
+        <h3 class="text-lg font-semibold text-slate-800">Create Appointment</h3>
+        <p class="text-sm text-slate-500">Book an appointment manually for {{ business?.name || 'your clinic' }}.</p>
+      </div>
+
+      <div *ngIf="business" class="rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-600">
+        Business ID: <span class="font-mono text-slate-800">{{ business.id }}</span>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <label class="space-y-2">
+          <span class="block text-sm font-medium text-slate-700">Patient Name</span>
+          <input
+            [(ngModel)]="manualBooking.patientName"
+            type="text"
+            class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-blue-400"
+            placeholder="Jane Doe"
+          />
+        </label>
+
+        <label class="space-y-2">
+          <span class="block text-sm font-medium text-slate-700">Phone</span>
+          <input
+            [(ngModel)]="manualBooking.patientPhone"
+            type="tel"
+            class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-blue-400"
+            placeholder="(555) 123-4567"
+          />
+        </label>
+
+        <label class="space-y-2">
+          <span class="block text-sm font-medium text-slate-700">Service</span>
+          <select
+            [(ngModel)]="manualBooking.serviceName"
+            class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-400"
+          >
+            <option value="" disabled>Select a service</option>
+            <option *ngFor="let service of business?.services || []" [value]="service.name">
+              {{ service.name }}
+            </option>
+          </select>
+        </label>
+
+        <label class="space-y-2">
+          <span class="block text-sm font-medium text-slate-700">Available Slot</span>
+          <select
+            [(ngModel)]="manualBooking.slotDatetime"
+            class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-400"
+          >
+            <option value="" disabled>Select a slot</option>
+            <option *ngFor="let slot of availableSlots" [value]="slot.slot_datetime">
+              {{ slot.slot_display }}
+            </option>
+          </select>
+        </label>
+      </div>
+
+      <div *ngIf="createError" class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+        {{ createError }}
+      </div>
+
+      <div *ngIf="createSuccess" class="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+        {{ createSuccess }}
+      </div>
+
+      <div class="flex justify-end">
+        <button
+          type="button"
+          (click)="createBooking()"
+          [disabled]="isCreating || !availableSlots.length"
+          class="inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {{ isCreating ? 'Creating...' : 'Create Appointment' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
+      <h3 class="text-lg font-semibold text-slate-800">Booking Notes</h3>
+      <p class="text-sm text-slate-600">The manual form books only from open slots already generated for this business.</p>
+      <p class="text-sm text-slate-600">If the slot list is empty, run the slot generator first or create more future availability.</p>
+      <p class="text-sm text-slate-600">The Business ID shown here is the same ID your widget should use in its <code>data-business-id</code> attribute.</p>
+    </section>
+  </div>
+
+  <div class="flex justify-between items-center">
+    <h2 class="text-2xl font-bold text-slate-800">Appointment Bookings</h2>
+    <button
+      type="button"
+      (click)="fetchBookings()"
+      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50"
+    >
+      <lucide-icon name="refresh-cw" [size]="16"></lucide-icon>
+      Refresh
+    </button>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    <div *ngIf="isLoading" class="p-12 text-center text-slate-500">
+      Loading appointments...
+    </div>
+
+    <div *ngIf="!isLoading && error" class="p-12 text-center">
+      <p class="text-sm font-medium text-red-600">{{ error }}</p>
+    </div>
+
+    <table *ngIf="!isLoading && !error && bookings.length > 0" class="w-full text-left">
+      <thead class="bg-slate-50 border-b border-slate-200">
+        <tr>
+          <th class="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Patient</th>
+          <th class="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Service</th>
+          <th class="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Date & Time</th>
+          <th class="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Channel</th>
+          <th class="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+          <th class="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr *ngFor="let booking of bookings" class="hover:bg-slate-50 transition-colors">
+          <td class="px-6 py-4">
+            <div class="font-medium text-slate-800">{{ booking.patient_name }}</div>
+            <div class="text-xs text-slate-500">{{ booking.patient_phone }}</div>
+          </td>
+          <td class="px-6 py-4 text-sm text-slate-600">{{ booking.service_name }}</td>
+          <td class="px-6 py-4 text-sm text-slate-600">{{ booking.slot_display }}</td>
+          <td class="px-6 py-4">
+            <span [class]="'px-2 py-1 rounded-full text-xs font-medium ' + (booking.channel === 'chat' ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600')">
+              {{ booking.channel === 'chat' ? '💬 Chat' : '📞 Voice' }}
+            </span>
+          </td>
+          <td class="px-6 py-4">
+            <span [class]="'px-2 py-1 rounded-full text-xs font-medium ' +
+              (booking.status === 'confirmed' ? 'bg-green-50 text-green-600' :
+               booking.status === 'cancelled' ? 'bg-red-50 text-red-600' :
+               'bg-yellow-50 text-yellow-600')">
+              {{ booking.status | titlecase }}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-right">
+            <div class="flex justify-end gap-2">
+              <button (click)="updateStatus(booking.id, 'confirmed')"
+                      class="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors" title="Confirm">
+                <lucide-icon name="check-circle" [size]="18"></lucide-icon>
+              </button>
+              <button (click)="updateStatus(booking.id, 'cancelled')"
+                      class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Cancel">
+                <lucide-icon name="x-circle" [size]="18"></lucide-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="!isLoading && !error && bookings.length === 0" class="p-12 text-center">
+      <p class="text-slate-500">No bookings found.</p>
+    </div>
+  </div>
+</div>

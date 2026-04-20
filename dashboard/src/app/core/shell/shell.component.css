@@ -1,0 +1,4 @@
+/* Shell Styles */
+.nav-link.active {
+  @apply bg-blue-50 text-blue-600;
+}

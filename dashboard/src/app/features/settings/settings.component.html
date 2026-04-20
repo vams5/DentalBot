@@ -1,0 +1,168 @@
+<div class="max-w-4xl space-y-8">
+  <div class="flex justify-between items-center">
+    <h2 class="text-2xl font-bold text-slate-800">Clinic Settings</h2>
+    <button (click)="saveBusiness()" class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-sm">
+      <lucide-icon name="save" [size]="18"></lucide-icon>
+      <span>Save Changes</span>
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex border-b border-slate-200">
+    <button *ngFor="let tab of ['info', 'hours', 'services', 'insurance', 'voice']"
+            (click)="activeTab = tab"
+            [class]="'px-6 py-3 font-medium text-sm transition-colors border-b-2 ' + 
+                     (activeTab === tab ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700')">
+      {{ tab | titlecase }}
+    </button>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-8">
+    
+    <!-- Tab 1: Practice Info -->
+    <div *ngIf="activeTab === 'info'" class="grid grid-cols-2 gap-6">
+      <div class="col-span-2">
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Practice Name</label>
+        <input [(ngModel)]="business.name" type="text" class="w-full p-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-100 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Phone Number</label>
+        <input [(ngModel)]="business.phone" type="text" placeholder="(555) 000-0000" class="w-full p-3 border border-slate-200 rounded-lg outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Emergency Phone</label>
+        <input [(ngModel)]="business.emergency_phone" type="text" class="w-full p-3 border border-slate-200 rounded-lg outline-none">
+      </div>
+      <div class="col-span-2">
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Clinic Address (Street)</label>
+        <input [(ngModel)]="business.address_street" type="text" class="w-full p-3 border border-slate-200 rounded-lg outline-none">
+      </div>
+      <div class="grid grid-cols-3 gap-4 col-span-2">
+        <input [(ngModel)]="business.address_city" placeholder="City" class="p-3 border border-slate-200 rounded-lg outline-none">
+        <input [(ngModel)]="business.address_state" placeholder="State (TX)" class="p-3 border border-slate-200 rounded-lg outline-none">
+        <input [(ngModel)]="business.address_zip" placeholder="ZIP" class="p-3 border border-slate-200 rounded-lg outline-none">
+      </div>
+      <div class="col-span-2">
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Agent Greeting</label>
+        <textarea [(ngModel)]="business.agent_greeting" rows="3" class="w-full p-3 border border-slate-200 rounded-lg outline-none"></textarea>
+      </div>
+    </div>
+
+    <!-- Tab 2: Hours -->
+    <div *ngIf="activeTab === 'hours'" class="space-y-4">
+      <div *ngFor="let day of ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']" 
+           class="flex items-center gap-6 p-4 rounded-lg bg-slate-50 border border-slate-100">
+        <span class="w-24 font-semibold text-slate-700 capitalize">{{ day }}</span>
+        <div class="flex-1 flex items-center gap-4" *ngIf="!business.working_hours[day]?.closed">
+          <input [(ngModel)]="business.working_hours[day].open" type="time" class="p-2 border rounded bg-white">
+          <span class="text-slate-400">to</span>
+          <input [(ngModel)]="business.working_hours[day].close" type="time" class="p-2 border rounded bg-white">
+        </div>
+        <div class="flex-1 text-slate-400 italic" *ngIf="business.working_hours[day]?.closed">Closed</div>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" [(ngModel)]="business.working_hours[day].closed" class="rounded">
+          <span class="text-sm text-slate-600">Closed</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Tab 3: Services -->
+    <div *ngIf="activeTab === 'services'" class="space-y-6">
+      <div class="grid grid-cols-12 gap-4 items-end bg-slate-50 p-4 rounded-lg border border-slate-100">
+        <div class="col-span-4">
+          <label class="text-xs font-bold text-slate-500 uppercase">Service Name</label>
+          <input [(ngModel)]="newService.name" class="w-full p-2 border rounded mt-1 outline-none">
+        </div>
+        <div class="col-span-2">
+          <label class="text-xs font-bold text-slate-500 uppercase">Min $</label>
+          <input [(ngModel)]="newService.price_min" type="number" class="w-full p-2 border rounded mt-1">
+        </div>
+        <div class="col-span-2">
+          <label class="text-xs font-bold text-slate-500 uppercase">Max $</label>
+          <input [(ngModel)]="newService.price_max" type="number" class="w-full p-2 border rounded mt-1">
+        </div>
+        <div class="col-span-2">
+          <label class="text-xs font-bold text-slate-500 uppercase">Min (Time)</label>
+          <input [(ngModel)]="newService.duration_minutes" type="number" class="w-full p-2 border rounded mt-1">
+        </div>
+        <div class="col-span-2">
+          <button (click)="addService()" class="w-full py-2 bg-slate-800 text-white rounded font-medium flex items-center justify-center gap-2">
+            <lucide-icon name="plus" [size]="16"></lucide-icon> Add
+          </button>
+        </div>
+      </div>
+
+      <div class="divide-y divide-slate-100">
+        <div *ngFor="let s of business.services" class="py-4 flex justify-between items-center group">
+          <div>
+            <div class="font-semibold text-slate-800">{{ s.name }}</div>
+            <div class="text-sm text-slate-500">{{ s.duration_minutes }} min • ${{ s.price_min / 100 }} - ${{ s.price_max / 100 }}</div>
+          </div>
+          <button (click)="removeService(s.id)" class="p-2 text-slate-300 hover:text-red-500 transition-colors">
+            <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Insurance -->
+    <div *ngIf="activeTab === 'insurance'" class="space-y-6">
+      <div class="flex gap-4">
+        <input [(ngModel)]="newInsurance" placeholder="Add insurance provider..." class="flex-1 p-3 border rounded-lg outline-none">
+        <button (click)="addInsurance()" class="px-6 bg-slate-800 text-white rounded-lg font-medium">Add</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <div *ngFor="let ins of business.accepted_insurance" class="px-4 py-2 bg-blue-50 text-blue-700 rounded-full flex items-center gap-2 border border-blue-100">
+          <span>{{ ins }}</span>
+          <button (click)="removeInsurance(ins)" class="hover:text-red-500">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Voice -->
+    <div *ngIf="activeTab === 'voice'" class="space-y-8">
+      <div class="p-6 bg-white rounded-xl border border-slate-200">
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Voice</label>
+        <select [(ngModel)]="business.vapi_voice" class="w-full p-3 border border-slate-200 rounded-lg outline-none bg-white">
+          <option *ngFor="let voice of voiceOptions" [value]="voice">{{ voice }}</option>
+        </select>
+        <p class="mt-2 text-xs text-slate-500">This selected voice is used when you activate the voice agent.</p>
+      </div>
+
+      <div class="flex items-center justify-between p-6 bg-slate-50 rounded-xl border border-slate-200">
+        <div>
+          <h4 class="font-bold text-slate-800 text-lg">Voice Agent Activation</h4>
+          <p class="text-slate-500 text-sm">Enable AI-powered voice calls for your clinic.</p>
+        </div>
+        <button (click)="activateVoice()" class="px-6 py-3 bg-gradient-to-tr from-cyan-400 to-blue-500 text-white font-bold rounded-xl shadow-lg hover:scale-105 transition-transform">
+          Save & Activate Voice Agent
+        </button>
+      </div>
+
+      <div *ngIf="business.voice_enabled" class="space-y-4">
+        <div class="p-4 bg-green-50 text-green-700 rounded-lg flex items-center gap-3 border border-green-100">
+          <lucide-icon name="check" [size]="20"></lucide-icon>
+          <span class="font-medium">Voice Agent is Live</span>
+        </div>
+        <div class="grid grid-cols-2 gap-6">
+          <div class="p-4 border border-slate-200 rounded-xl">
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Vapi Phone Number</label>
+            <div class="flex justify-between items-center text-slate-800 font-mono">
+              {{ business.vapi_phone_number || 'Not assigned yet' }}
+              <button class="p-1 hover:text-blue-500"><lucide-icon name="copy" [size]="16"></lucide-icon></button>
+            </div>
+          </div>
+          <div class="p-4 border border-slate-200 rounded-xl">
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Assistant ID</label>
+            <div class="flex justify-between items-center text-slate-800 font-mono truncate">
+              {{ business.vapi_assistant_id }}
+              <button class="p-1 hover:text-blue-500"><lucide-icon [name]="Copy" [size]="16"></lucide-icon></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

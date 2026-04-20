@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bright Smiles Dental | Austin, TX</title>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f8fafc;
+        }
+        .hero {
+            height: 60vh;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; max-width: 600px; }
+        .content {
+            padding: 4rem 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .card h2 { color: #0f172a; margin-top: 0; }
+        .card p { color: #64748b; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <h1>Bright Smiles Dental</h1>
+        <p>Premium dental care in the heart of Austin. We use the latest technology to give you a smile you'll love.</p>
+    </section>
+
+    <div class="content">
+        <div class="grid">
+            <div class="card">
+                <h2>Our Location</h2>
+                <p>412 Oak Street, Suite 101<br>Austin, TX 78701</p>
+                <p><strong>Phone:</strong> (555) 210-4400</p>
+            </div>
+            <div class="card">
+                <h2>Office Hours</h2>
+                <p>Mon - Thu: 8 AM - 5 PM<br>Fri: 8 AM - 2 PM<br>Sat - Sun: Closed</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dental AI Widget -->
+    <!-- Replace data-business-id with your actual business ID from Supabase -->
+    <script 
+        src="dental-widget.js" 
+        data-business-id="47801d68-12fb-4cfa-8cb9-8fc4b6413d75"
+        data-supabase-anon-key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoanhsdm5nYmp1aWJ0ZmNwbWttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4MDI2NDAsImV4cCI6MjA5MDM3ODY0MH0.crVLVRNG4hJECyNTb9BqM8eyfcokUE3pvZ4Yd3WprNQ"
+        data-vapi-assistant-id="vapi-assistant-id-here"
+        data-vapi-public-key="7e4e383b-4c0b-4eb0-8e82-b4094f1c7839"
+    ></script>
+
+</body>
+</html>

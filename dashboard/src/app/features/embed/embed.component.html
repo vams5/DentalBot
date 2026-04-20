@@ -1,0 +1,40 @@
+<div class="max-w-3xl space-y-8">
+  <div class="space-y-2">
+    <h2 class="text-2xl font-bold text-slate-800">Embed Your AI Agent</h2>
+    <p class="text-slate-500 text-lg">Copy and paste this snippet before the closing <code>&lt;/body&gt;</code> tag on your website.</p>
+  </div>
+
+  <div class="bg-slate-900 rounded-xl overflow-hidden shadow-2xl relative group">
+    <div class="flex justify-between items-center px-4 py-3 bg-slate-800 border-b border-slate-700">
+      <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">HTML Snippet</span>
+      <button (click)="copyToClipboard()" class="flex items-center gap-2 text-slate-300 hover:text-white transition-colors text-sm font-medium">
+        <lucide-icon [name]="copied ? 'check' : 'copy'" [size]="16"></lucide-icon>
+        <span>{{ copied ? 'Copied!' : 'Copy to Clipboard' }}</span>
+      </button>
+    </div>
+    <pre class="p-8 text-blue-400 font-mono text-sm leading-relaxed overflow-x-auto"><code>{{ snippet }}</code></pre>
+  </div>
+
+  <!-- Instruction Cards -->
+  <div class="grid grid-cols-2 gap-6">
+    <div class="p-6 bg-white border border-slate-200 rounded-xl shadow-sm space-y-3">
+      <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center">
+        <lucide-icon name="info" [size]="20"></lucide-icon>
+      </div>
+      <h4 class="font-bold text-slate-800">How to Install</h4>
+      <p class="text-slate-500 text-sm leading-relaxed">
+        Paste the code once on every page where you want the chat widget to appear. The bottom right corner is the default position.
+      </p>
+    </div>
+
+    <div class="p-6 bg-white border border-slate-200 rounded-xl shadow-sm space-y-3">
+      <div [class]="'w-10 h-10 rounded-lg flex items-center justify-center ' + (business.voice_enabled ? 'bg-green-50 text-green-600' : 'bg-amber-50 text-amber-600')">
+        <lucide-icon [name]="business.voice_enabled ? 'check' : 'info'" [size]="20"></lucide-icon>
+      </div>
+      <h4 class="font-bold text-slate-800">Voice Integration</h4>
+      <p class="text-slate-500 text-sm leading-relaxed">
+        {{ business.voice_enabled ? 'Voice is enabled! Your snippet already includes the voice assistant ID.' : 'Enable Voice in Settings to add a microphone button to your widget.' }}
+      </p>
+    </div>
+  </div>
+</div>
